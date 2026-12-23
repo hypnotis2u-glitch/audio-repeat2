@@ -155,7 +155,12 @@ async function render(){
     prog+=(((s.stage-1)*100)+Math.min(100,s.plays/TARGET[s.stage]*100))/3}));
   $('#stat').textContent=`${fa(items.length)} قالب · ${fa(files)} فایل صوتی (${fa(act)} فعال، ${fa(wt)} در انتظار)`;
   $('#barfill').style.width=(files?prog/files:0)+'%';
-  $('#list').innerHTML=items.length?items.map(tplHtml).join(''):'<div class="msg">قالبی نیست؛ یک قالب جدید بسازید 🎵</div>';
+  // جای اسکرول را نگه دار تا بعد از هر به‌روزرسانی صفحه به بالا نپرد
+  const L=$('#list'),sy=window.pageYOffset||document.documentElement.scrollTop||0,sh=L.offsetHeight;
+  L.style.minHeight=sh+'px';
+  L.innerHTML=items.length?items.map(tplHtml).join(''):'<div class="msg">قالبی نیست؛ یک قالب جدید بسازید 🎵</div>';
+  window.scrollTo(0,sy);
+  requestAnimationFrame(()=>{window.scrollTo(0,sy);L.style.minHeight=''});
   document.querySelectorAll('audio[data-t]').forEach(a=>{
     const t=items.find(x=>x.id===a.dataset.t),s=t&&t.slots[+a.dataset.s];
     if(s){const p=localStorage.getItem('pos_'+t.id+'_'+a.dataset.s);if(p!==null)s.pos=+p}
@@ -199,20 +204,31 @@ $('#newTpl').onclick=async()=>{
 let counting=false;
 async function countPlay(tid,i,manual){
   if(counting)return;counting=true;
+  // ثبت دستی: جای فعلی صوت و حالت پخش را نگه دار تا صوت به اول برنگردد
+  let keepPos=0,wasPlaying=false;
+  if(manual){const el=document.querySelector(`audio[data-t="${tid}"][data-s="${i}"]`);if(el){keepPos=el.currentTime||0;wasPlaying=!el.paused&&!el.ended}}
   try{
   const t=await get(tid);if(!t)return;
-  const s=t.slots[i];if(!s||!s.audio||waiting(s))return;s.plays++;s.pos=0;localStorage.removeItem('pos_'+t.id+'_'+i);
+  const s=t.slots[i];if(!s||!s.audio||waiting(s))return;s.plays++;
+  if(manual&&keepPos>0){s.pos=keepPos;try{localStorage.setItem('pos_'+t.id+'_'+i,keepPos)}catch(e){}}
+  else{s.pos=0;localStorage.removeItem('pos_'+t.id+'_'+i)}
   if(s.plays>=TARGET[s.stage]){
     if(s.stage===3){
       s.plays=TARGET[3];await put(t);
       dropFile(s.audio);revoke(t.id,i);localStorage.removeItem('pos_'+t.id+'_'+i);t.slots[i]=newSlot();toast('🎓 مرور «'+s.name+'» کامل شد و پاک شد');
       if(t.slots.every(x=>!x.audio)&&!t.cards){await del(t.id);lastSaved=Date.now();render();return}
     }else{
-      s.waitUntil=Date.now()+WAIT[s.stage]*DAY;s.stage++;s.plays=0;
+      s.waitUntil=Date.now()+WAIT[s.stage]*DAY;s.stage++;s.plays=0;s.pos=0;localStorage.removeItem('pos_'+t.id+'_'+i);
       toast('✅ مرحله تمام شد. '+fa(WAIT[s.stage-1])+' روز دیگر دوباره باز می‌شود.');
     }
   }
-  await put(t);await render();if(manual){toast('✅ تکرار ثبت شد');return}
+  await put(t);await render();
+  if(manual){
+    if(wasPlaying&&t.slots[i]&&t.slots[i].audio&&!waiting(t.slots[i])){
+      const n=document.querySelector(`audio[data-t="${t.id}"][data-s="${i}"]`);
+      if(n){const go=()=>n.play().catch(()=>{});if(n.readyState>=1)go();else n.addEventListener('loadedmetadata',go,{once:true})}
+    }
+    toast('✅ تکرار ثبت شد');return}
   if($('#auto').checked&&t.slots[i].audio&&!waiting(t.slots[i])){const n=document.querySelector(`audio[data-t="${t.id}"][data-s="${i}"]`);if(n)n.play().catch(()=>{})}
   }finally{counting=false}
 }
