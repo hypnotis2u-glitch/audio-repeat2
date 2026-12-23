@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تکرار صوتی قالب‌ها</title>
+<style>
+
+:root{--bg:#15122b;--bg2:#241b4a;--ink:#fff;--mut:#b9b3dc;--glass:#ffffff14;--line:#ffffff26}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{overflow-anchor:none}
+body{margin:0;min-height:100vh;color:var(--ink);font-family:Vazirmatn,Tahoma,"Segoe UI",sans-serif;line-height:1.9;background:radial-gradient(circle at 20% 0,var(--bg2),var(--bg) 60%) fixed}
+button,label.btn{font:inherit;cursor:pointer;border:1px solid var(--line);border-radius:14px;padding:9px 18px;background:var(--glass);color:var(--ink);transition:.15s;display:inline-block}
+button:active{transform:scale(.95)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.main{background:linear-gradient(135deg,#ffd166,#ff9f1c)!important;color:#2a1a00!important;border:0!important;font-weight:700}
+.danger{background:#ef4444!important;border:0!important}
+.sm{padding:4px 12px!important;font-size:.85rem;border-radius:10px!important}
+input[type=file]{display:none}
+header{padding:16px 18px 6px;max-width:640px;margin:0 auto}
+header h1{margin:0;font-size:1.4rem}
+.score{margin:10px 0;background:var(--glass);border:1px solid var(--line);border-radius:16px;padding:10px 14px}
+.bar{height:10px;background:#00000040;border-radius:9px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#ffd166,#ff9f1c);border-radius:9px;transition:width .5s}
+.cnt{font-size:.85rem;color:var(--mut)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center;max-width:640px;margin:0 auto;padding:6px 18px 4px}
+.rules{max-width:640px;margin:0 auto;padding:0 18px 8px}
+.tabs{display:flex;gap:8px;max-width:640px;margin:8px auto 10px;padding:0 18px}
+.tab{flex:1;padding:10px 8px;border-radius:16px;font-weight:700}
+.tab.on{background:linear-gradient(135deg,#ffd166,#ff9f1c);color:#2a1a00;border:0}
+.tab.on .cnt{color:#2a1a00}
+.cards{display:grid;gap:14px;padding:4px 18px 60px;max-width:640px;margin:0 auto}
+.card{border-radius:22px;padding:16px;background:linear-gradient(160deg,var(--c),var(--c2));box-shadow:0 8px 22px #0006;position:relative;overflow:hidden}
+.card.ready{outline:3px solid #ffd166;animation:pop .6s cubic-bezier(.3,1.4,.5,1)}
+@keyframes pop{from{transform:scale(.9);opacity:.5}to{transform:none;opacity:1}}
+.t{font-size:1.15rem;font-weight:700;word-break:break-word}
+.meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
+.badge{background:#0004;border-radius:20px;padding:2px 12px;font-size:.85rem}
+.badge.n{background:#ffd166;color:#2a1a00;font-weight:700}
+audio{width:100%;margin:10px 0 4px}
+.note{font-size:.85rem;opacity:.9;margin-top:6px}
+.rv{background:#0003;border-radius:16px;padding:10px;margin-top:10px;display:grid;gap:8px}
+.msg{text-align:center;padding:40px 20px;color:var(--mut)}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:8000;background:#241b4a;border:1px solid var(--line);border-radius:16px;padding:10px 16px;display:none;box-shadow:0 8px 24px #000a;max-width:90vw;text-align:center}
+dialog{border:0;border-radius:22px;padding:0;background:#241b4a;color:#fff;width:min(640px,94vw)}
+dialog::backdrop{background:#000a}
+.dlg{padding:18px;display:grid;gap:12px}
+.dlg h2{margin:0;font-size:1.2rem}
+#view{width:min(900px,98vw);height:92vh;max-height:92vh}
+#view .dlg{height:100%;grid-template-rows:auto 1fr;padding:10px}
+#frame{width:100%;height:100%;border:0;border-radius:14px;background:#fff}
+
+.earp{max-width:640px;margin:6px auto 4px;padding:12px 14px;background:var(--glass);border:1px solid var(--line);border-radius:16px}
+.earp summary{cursor:pointer;font-weight:700}
+.ears{display:flex;gap:12px;direction:ltr;margin:12px 0 8px}
+.ear{flex:1;text-align:center;padding:14px 0;border-radius:16px;background:#0000003a;color:var(--mut);border:1px solid var(--line);transition:.25s}
+.ear span{font-size:1.8rem;display:block;line-height:1.4}
+.ear.on{background:linear-gradient(135deg,#ffd166,#ff9f1c);color:#2a1a00;border:0;box-shadow:0 0 18px #ff9f1c99;font-weight:700}
+.sw{text-align:center;color:var(--mut)}
+.sw b{font-size:1.6rem;color:#ffd166;font-variant-numeric:tabular-nums}
+.ep{display:grid;gap:8px;margin-top:10px}
+.ep label{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:.95rem}
+.ep select,.ep input[type=number]{width:150px;font:inherit;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:#00000050;color:#fff}
+.ep input[type=range]{width:150px;accent-color:#ffd166}
+
+.tpl{border-radius:22px;padding:14px;background:linear-gradient(160deg,var(--c),var(--c2));box-shadow:0 8px 22px #0006}
+.th{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.slot{background:#0003;border-radius:16px;padding:10px;margin-top:10px}
+.slot.empty{border:1px dashed #ffffff55;background:#0002}
+.slot.wait{opacity:.85}
+.slot b.sn{font-size:.95rem}
+.fc{margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tpl{content-visibility:auto;contain-intrinsic-size:auto 500px}*{backdrop-filter:none!important;box-shadow:none!important;transition:none!important}
+</style>
+</head>
+<body>
+<header>
+  <h1>🎧 تکرار صوتی قالب‌ها</h1>
+  <div class="score">
+    <div id="stat" class="cnt"></div>
+    <div class="bar"><i id="barfill" style="width:0%"></i></div>
+    <div class="cnt" id="saved" style="margin-top:4px"></div>
+  </div>
+</header>
+<div class="acts">
+  <button class="main" id="newTpl">＋ قالب جدید</button>
+  <label class="cnt"><input type="checkbox" id="auto"> پخش خودکار دوباره</label>
+  <button id="bkExp" style="display:none">⬇️ پشتیبان‌گیری (فایل دانلودی)</button>
+  <label class="btn">⬆️ بازیابی پشتیبان<input type="file" id="bkImp" accept=".artbak,application/octet-stream" style="display:none"></label>
+</div>
+<div class="rules cnt">هر قالب: فایل صوتی به تعداد دلخواه + ۱ فایل فلش‌کارت. هر صوت: ۶ بار مرور ← ۲ روز بعد ۳ بار ← ۴ روز بعد ۳ بار ← پاک شدن خودکار. تعداد قالب و حجم فایل‌ها نامحدود است و همه‌چیز خودکار ذخیره می‌شود.</div>
+<div class="ear-wrap" style="padding:0 18px"><details class="earp" id="earp" open>
+  <summary>🎧 پخش گوشی به گوشی</summary>
+  <div class="ears"><div class="ear" id="eL"><span>👂</span>گوشی چپ</div><div class="ear" id="eR"><span>👂</span>گوشی راست</div></div>
+  <div class="sw" id="swwrap">تعویض گوشی تا <b id="sw">۱۰</b> ثانیه دیگر</div>
+  <div class="ep">
+    <label>حالت پخش<select id="emode"><option value="alt">یک‌درمیان چپ ← راست</option><option value="L">فقط گوشی چپ</option><option value="R">فقط گوشی راست</option><option value="both">هر دو (استریو اصلی)</option></select></label>
+    <label>فاصله تعویض (ثانیه)<input type="number" id="eiv" min="1" max="600" inputmode="numeric"></label>
+    <label>گوشی شروع<select id="estart"><option value="L">چپ</option><option value="R">راست</option></select></label>
+    <label>بلندی صدا<input type="range" id="evol" min="0" max="1" step="0.01"></label>
+  </div>
+  <div class="cnt" style="margin-top:8px">پخش بدون فشرده‌سازی و افکت اضافه؛ در حالت «هر دو» استریو اصلی و در حالت تک‌گوشی مونو پخش می‌شود. برای حس تعویض از هندزفری استفاده کنید.</div>
+</details></div>
+<div class="cards" id="list" style="margin-top:12px"></div>
+
+<dialog id="dlg"></dialog>
+<dialog id="view"><div class="dlg"><div style="display:flex;justify-content:space-between;align-items:center"><h2 id="vt"></h2><button class="main sm" id="vc">بستن ✕</button></div><iframe id="frame" sandbox="allow-scripts"></iframe></div></dialog>
+<div id="toast"></div>
+
+<script>
+const DAY=86400000;
+const TARGET={1:6,2:3,3:3};      // تعداد مرور هر مرحله
+const WAIT={1:2,2:4};            // روز انتظار بعد از هر مرحله
+const COLORS=[['#ef5b3c','#a82a18'],['#14b8a6','#0b6b62'],['#3b82f6','#1e3fa0'],['#ec4899','#9d1760'],['#eab308','#a16207'],['#84cc16','#3f6b0c'],['#a855f7','#5b21b6']];
+let db,urls={},lastSaved=0;
+const $=s=>document.querySelector(s);
+const fa=n=>Number(n).toLocaleString('fa');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const newSlot=()=>({audio:null,name:'',plays:0,stage:1,waitUntil:0,pos:0});
+
+/* ---------- ذخیره‌سازی خودکار (IndexedDB، بدون محدودیت تعداد) ---------- */
+function openDB(){return new Promise((ok,no)=>{const r=indexedDB.open('audio-repeat-templates',1);
+  r.onupgradeneeded=()=>r.result.createObjectStore('tpl',{keyPath:'id'});
+  r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+const st=m=>db.transaction('tpl',m).objectStore('tpl');
+const rq=r=>new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+let cache=null;
+const all=async()=>(cache||(cache=await rq(st('readonly').getAll()))).slice();
+const get=id=>rq(st('readonly').get(id));
+const put=async r=>{cache=null;await rq(st('readwrite').put(r));lastSaved=Date.now();showSaved()};
+const del=id=>(cache=null,rq(st('readwrite').delete(id)));
+let visits=1;
+try{localStorage.setItem('art_exitPrev',localStorage.getItem('art_exit')||'');visits=(+localStorage.getItem('art_visits')||0)+1;localStorage.setItem('art_visits',visits)}catch(e){}
+function lastExitTxt(){try{const t=+localStorage.getItem('art_exitPrev');return t?' · آخرین خروج '+new Date(t).toLocaleString('fa',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}):''}catch(e){return''}}
+function showSaved(){$('#saved').textContent='💾 ذخیره خودکار'+(lastSaved?' — '+new Date(lastSaved).toLocaleTimeString('fa',{hour:'2-digit',minute:'2-digit'}):'')+' · ورود شمارهٔ '+fa(visits)+lastExitTxt()}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',4500)}
+function ask(msg,yes,no){return new Promise(res=>{const d=$('#dlg');
+  d.innerHTML=`<div class="dlg"><h2>تأیید</h2><div>${msg}</div><div style="display:flex;gap:8px"><button class="main" id="y">${yes}</button><button id="n">${no}</button></div></div>`;
+  d.showModal();$('#y').onclick=()=>{d.close();res(true)};$('#n').onclick=()=>{d.close();res(false)};d.oncancel=()=>res(false)})}
+
+const waiting=s=>s.audio&&s.waitUntil>Date.now();
+const key=(t,i)=>t+'-'+i;
+const url=(t,i,s)=>urls[key(t,i)]||(urls[key(t,i)]=(s.audio&&s.audio.nf)?fileUrl(s.audio.nf):URL.createObjectURL(s.audio));
+function revoke(t,i){const k=key(t,i);if(urls[k]){if(String(urls[k]).startsWith('blob:'))URL.revokeObjectURL(urls[k]);delete urls[k]}}
+let pickerPending=false,pickerT;
+document.addEventListener('click',e=>{if(e.target.matches&&e.target.matches('input[type=file]')){pickerPending=true;clearTimeout(pickerT);pickerT=setTimeout(()=>pickerPending=false,180000)}},true);
+const canRender=()=>!pickerPending&&!playing();
+const playing=()=>[...document.querySelectorAll('audio')].some(a=>!a.paused&&!a.ended);
+
+/* ---------- نمایش ---------- */
+async function updateStats(){
+  const items=await all();let files=0,act=0,wt=0,prog=0;
+  items.forEach(t=>t.slots.forEach(s=>{if(!s.audio)return;files++;waiting(s)?wt++:act++;
+    prog+=(((s.stage-1)*100)+Math.min(100,s.plays/TARGET[s.stage]*100))/3}));
+  $('#stat').textContent=`${fa(items.length)} قالب · ${fa(files)} فایل صوتی (${fa(act)} فعال، ${fa(wt)} در انتظار)`;
+  $('#barfill').style.width=(files?prog/files:0)+'%';
+}
+async function render(){
+  const items=(await all()).sort((a,b)=>a.created-b.created);
+  items.forEach((r,i)=>r._c=COLORS[i%COLORS.length]);
+  let files=0,act=0,wt=0,prog=0;
+  items.forEach(t=>t.slots.forEach(s=>{if(!s.audio)return;files++;waiting(s)?wt++:act++;
+    prog+=(((s.stage-1)*100)+Math.min(100,s.plays/TARGET[s.stage]*100))/3}));
+  $('#stat').textContent=`${fa(items.length)} قالب · ${fa(files)} فایل صوتی (${fa(act)} فعال، ${fa(wt)} در انتظار)`;
+  $('#barfill').style.width=(files?prog/files:0)+'%';
+  // جای اسکرول را نگه دار تا بعد از هر به‌روزرسانی صفحه به بالا نپرد
+  const L=$('#list'),sy=window.pageYOffset||document.documentElement.scrollTop||0,sh=L.offsetHeight;
+  L.style.minHeight=sh+'px';
+  L.innerHTML=items.length?items.map(tplHtml).join(''):'<div class="msg">قالبی نیست؛ یک قالب جدید بسازید 🎵</div>';
+  window.scrollTo(0,sy);
+  requestAnimationFrame(()=>{window.scrollTo(0,sy);L.style.minHeight=''});
+  [60,250,600].forEach(ms=>setTimeout(()=>{if(Math.abs((window.pageYOffset||0)-sy)>2)window.scrollTo(0,sy)},ms));
+  document.querySelectorAll('audio[data-t]').forEach(a=>{
+    const t=items.find(x=>x.id===a.dataset.t),s=t&&t.slots[+a.dataset.s];
+    if(s){const p=localStorage.getItem('pos_'+t.id+'_'+a.dataset.s);if(p!==null)s.pos=+p}
+    if(s&&s.pos>0)a.addEventListener('loadedmetadata',()=>{try{a.currentTime=Math.min(s.pos,a.duration||s.pos)}catch(e){}},{once:true})});
+  showSaved();
+}
+function cardHtml(t,d){
+  const c=t.cs||{stage:1,plays:0,waitUntil:0};
+  if(c.waitUntil>Date.now())return `<div class="note">⏳ فلش‌کارت ${new Date(c.waitUntil).toLocaleDateString('fa')} برای مرحله ${fa(c.stage)} باز می‌شود.</div>`;
+  return `<button class="main sm" data-a="openCards" ${d}>🃏 فلش‌کارت: ${esc(t.cardsName||'')} · مرحله ${fa(c.stage)} از ۳ · تکرار ${fa(c.plays)}/${fa(TARGET[c.stage])}</button>`;
+}
+function slotHtml(t,s,i){
+  const d=`data-t="${t.id}" data-s="${i}"`;
+  if(!s.audio)return `<div class="slot empty"><b class="sn">صوت ${fa(i+1)}</b><div class="meta"><label class="btn sm main">＋ افزودن فایل صوتی<input type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus" multiple data-a="addAudio" ${d}></label></div></div>`;
+  const w=waiting(s);
+  let h=`<div class="slot ${w?'wait':''}"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b class="sn">صوت ${fa(i+1)}: ${esc(s.name)}</b><button class="sm" data-a="rmAudio" ${d}>🗑</button></div>
+    <div class="meta"><span class="badge n">مرحله ${fa(s.stage)} از ۳</span><span class="badge">تکرار ${fa(w?TARGET[s.stage-1]:s.plays)}/${fa(w?TARGET[s.stage-1]:TARGET[s.stage])}</span></div>`;
+  if(w){const n=Math.ceil((s.waitUntil-Date.now())/DAY);
+    h+=`<div class="note">⏳ ${new Date(s.waitUntil).toLocaleDateString('fa')} (حدود ${fa(n)} روز دیگر) برای ${fa(TARGET[s.stage])} بار مرور باز می‌شود.</div>`;
+  }else h+=`<audio controls preload="metadata" src="${url(t.id,i,s)}" ${d}></audio><button class="sm main" data-a="count" ${d}>➕ ثبت دستی یک تکرار</button>`;
+  return h+'</div>';
+}
+function tplHtml(t){
+  const d=`data-t="${t.id}"`;
+  return `<div class="tpl" style="--c:${t._c[0]};--c2:${t._c[1]}">
+    <div class="th"><div class="t">${esc(t.name)}</div><div><button class="sm" data-a="rename" ${d}>✏️ نام</button> <button class="sm" data-a="rmTpl" ${d}>🗑 حذف قالب</button></div></div>
+    ${t.slots.map((s,i)=>slotHtml(t,s,i)).join('')}
+    <div class="fc"><button class="sm main" data-a="addSlot" ${d}>＋ صوت بیشتر</button>${t.cards?cardHtml(t,d):''}
+      <label class="btn sm">${t.cards?'تعویض':'＋'} فایل فلش‌کارت<input type="file" accept=".html,.htm,text/html" data-a="addCards" ${d}></label>
+      ${t.cards?`<button class="sm" data-a="rmCards" ${d}>حذف فلش‌کارت</button>`:''}</div></div>`;
+}
+
+/* ---------- رویدادها ---------- */
+$('#newTpl').onclick=async()=>{
+  const n=(await all()).length+1;
+  await put({id:Date.now()+'-'+Math.random().toString(36).slice(2,7),name:'قالب '+fa(n),cards:null,cardsName:'',slots:[newSlot(),newSlot(),newSlot(),newSlot()],created:Date.now()});
+  render();
+};
+
+/* پایان هر پخش = یک بار مرور */
+let counting=false;
+async function countPlay(tid,i,manual){
+  if(counting)return;counting=true;
+  // ثبت دستی: جای فعلی صوت و حالت پخش را نگه دار تا صوت به اول برنگردد
+  let keepPos=0,wasPlaying=false;
+  if(manual){const el=document.querySelector(`audio[data-t="${tid}"][data-s="${i}"]`);if(el){keepPos=el.currentTime||0;wasPlaying=!el.paused&&!el.ended}}
+  try{
+  const t=await get(tid);if(!t)return;
+  const s=t.slots[i];if(!s||!s.audio||waiting(s))return;
+  if(manual&&s.plays+1<TARGET[s.stage]){
+    // حالت ساده: فقط شمارنده را به‌روز کن؛ لیست دوباره ساخته نمی‌شود، صدا و اسکرول سر جایشان می‌مانند
+    s.plays++;await put(t);
+    const el=document.querySelector(`audio[data-t="${t.id}"][data-s="${i}"]`),sl=el&&el.closest('.slot');
+    const bd=sl&&sl.querySelectorAll('.badge')[1];
+    if(bd)bd.textContent='تکرار '+fa(s.plays)+'/'+fa(TARGET[s.stage]);
+    await updateStats();
+    toast('✅ تکرار ثبت شد');return;
+  }
+  s.plays++;
+  if(manual&&keepPos>0){s.pos=keepPos;try{localStorage.setItem('pos_'+t.id+'_'+i,keepPos)}catch(e){}}
+  else{s.pos=0;localStorage.removeItem('pos_'+t.id+'_'+i)}
+  if(s.plays>=TARGET[s.stage]){
+    if(s.stage===3){
+      s.plays=TARGET[3];await put(t);
+      dropFile(s.audio);revoke(t.id,i);localStorage.removeItem('pos_'+t.id+'_'+i);t.slots[i]=newSlot();toast('🎓 مرور «'+s.name+'» کامل شد و پاک شد');
+      if(t.slots.every(x=>!x.audio)&&!t.cards){await del(t.id);lastSaved=Date.now();render();return}
+    }else{
+      s.waitUntil=Date.now()+WAIT[s.stage]*DAY;s.stage++;s.plays=0;s.pos=0;localStorage.removeItem('pos_'+t.id+'_'+i);
+      toast('✅ مرحله تمام شد. '+fa(WAIT[s.stage-1])+' روز دیگر دوباره باز می‌شود.');
+    }
+  }
+  await put(t);await render();
+  if(manual){
+    if(wasPlaying&&t.slots[i]&&t.slots[i].audio&&!waiting(t.slots[i])){
+      const n=document.querySelector(`audio[data-t="${t.id}"][data-s="${i}"]`);
+      if(n){const go=()=>n.play().catch(()=>{});if(n.readyState>=1)go();else n.addEventListener('loadedmetadata',go,{once:true})}
+    }
+    toast('✅ تکرار ثبت شد');return}
+  if($('#auto').checked&&t.slots[i].audio&&!waiting(t.slots[i])){const n=document.querySelector(`audio[data-t="${t.id}"][data-s="${i}"]`);if(n)n.play().catch(()=>{})}
+  }finally{counting=false}
+}
+document.addEventListener('ended',e=>{const a=e.target;if(a.tagName==='AUDIO'&&a.dataset.t)countPlay(a.dataset.t,+a.dataset.s)},true);
+document.addEventListener('click',e=>{const b=e.target.closest('button[data-a="count"]');if(b)countPlay(b.dataset.t,+b.dataset.s,true)});
+
+/* کپی امن فایل: اگر ذخیره‌ی مستقیم شکست خورد، محتوا را در حافظه می‌خواند و Blob مستقل می‌سازد */
+async function safeBlob(f){
+  try{const t=f.type||guessType(f.name);return new Blob([await f.arrayBuffer()],{type:t})}
+  catch(e){return f}
+}
+function guessType(n){n=(n||'').toLowerCase();return n.endsWith('.m4a')||n.endsWith('.aac')?'audio/mp4':n.endsWith('.ogg')||n.endsWith('.opus')?'audio/ogg':n.endsWith('.wav')?'audio/wav':n.endsWith('.html')||n.endsWith('.htm')?'text/html':'audio/mpeg'}
+async function putSafe(t,fileInfo){
+  try{await put(t)}
+  catch(e1){
+    try{ // تلاش دوم: تبدیل به Blob مستقل
+      for(const s of t.slots)if(s.audio&&s.audio instanceof File)s.audio=await safeBlob(s.audio);
+      if(t.cards&&t.cards instanceof File)t.cards=await safeBlob(t.cards);
+      await put(t);
+    }catch(e2){toast('❌ ذخیره نشد: '+(e2&&e2.name||'خطا')+' — حافظه یا مرورگر را بررسی کنید');throw e2}
+  }
+}
+document.addEventListener('change',async e=>{
+  const x=e.target,a=x.dataset&&x.dataset.a;if(!a||!x.files||!x.files.length)return;
+  const files=[...x.files],tid=x.dataset.t,si=+x.dataset.s;pickerPending=false;
+  try{
+    if(!db)throw new Error('db');
+    const t=await get(tid);if(!t)return;
+    if(a==='addAudio'){
+      // فایل اول در همین جای خالی؛ فایل‌های بعدی در جاهای خالی بعدی همان قالب
+      while(t.slots.filter(q=>!q.audio).length<files.length)t.slots.push(newSlot());
+      const empties=[si,...t.slots.map((_,i)=>i).filter(i=>i!==si&&!t.slots[i].audio)];
+      let n=0;
+      for(let k=0;k<files.length&&k<empties.length;k++){
+        const f=files[k],i=empties[k];revoke(t.id,i);
+        toast('⏳ در حال ذخیره «'+f.name+'» ...');
+        t.slots[i]={audio:await (NATIVE?nfPut(f,'a'):safeBlob(f)),name:(f.name||'صوت').replace(/\.[^.]+$/,''),plays:0,stage:1,waitUntil:0,pos:0};n++;
+      }
+      if(files.length>empties.length)toast('فقط '+fa(empties.length)+' جای خالی بود؛ بقیه اضافه نشد.');
+    }
+    if(a==='addCards'){t.cards=await (NATIVE?nfPut(files[0],'c'):safeBlob(files[0]));t.cardsName=files[0].name;t.cs=null}
+    await putSafe(t);
+    const chk=await get(t.id);
+    if(!chk||t.slots.some((q,i)=>q.audio&&(!chk.slots[i].audio||chk.slots[i].audio.size!==q.audio.size)))toast('⚠️ ذخیره کامل تأیید نشد؛ حافظهٔ گوشی را بررسی کنید.');
+    else{try{localStorage.setItem('art_had','1')}catch(e){}toast('✅ ذخیره شد و تأیید شد');}
+    render();
+  }catch(err){
+    toast(err&&err.message==='db'?'❌ حافظه برنامه باز نشد. فایل را مستقیم در مرورگر Chrome باز کنید.':'❌ اضافه نشد: '+(err&&err.name||'خطا'));
+  }
+});
+
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-a]');if(!b)return;
+  const t=await get(b.dataset.t);if(!t)return;const a=b.dataset.a;
+  if(a==='addSlot'){t.slots.push(newSlot());await put(t);render()}
+  if(a==='rename'){const n=prompt('نام قالب:',t.name);if(n&&n.trim()){t.name=n.trim();await put(t);render()}}
+  if(a==='rmTpl'&&await ask(`قالب «${esc(t.name)}» با همهٔ فایل‌هایش حذف شود؟`,'بله، حذف شود','انصراف')){
+    t.slots.forEach((s,i)=>{dropFile(s.audio);revoke(t.id,i)});dropFile(t.cards);await del(t.id);render()}
+  if(a==='rmAudio'){const i=+b.dataset.s;
+    if(await ask(`«${esc(t.slots[i].name)}» حذف شود؟`,'بله، حذف شود','انصراف')){dropFile(t.slots[i].audio);revoke(t.id,i);localStorage.removeItem('pos_'+t.id+'_'+i);t.slots[i]=newSlot();await put(t);render()}}
+  if(a==='rmCards'&&await ask('فایل فلش‌کارت حذف شود؟','بله','انصراف')){dropFile(t.cards);t.cards=null;t.cardsName='';t.cs=null;await put(t);render()}
+  if(a==='openCards'){$('#frame').srcdoc=await cardText(t.cards);$('#vt').textContent='🃏 '+t.name;cardId=t.id;done.textContent='✅ یک بار مرور شد';$('#view').showModal()}
+});
+let cardId=null;
+const done=document.createElement('button');done.className='main sm';done.textContent='✅ یک بار مرور شد';$('#vc').before(done);
+const closeView=()=>{$('#dlg').open&&$('#dlg').close();$('#view').close();$('#frame').srcdoc=''};
+done.onclick=async()=>{
+  done.disabled=true;
+  try{
+    const t=await get(cardId);if(!t||!t.cards)return;
+    const c=t.cs||{stage:1,plays:0,waitUntil:0};c.plays++;t.cs=c;
+    let msg='تکرار '+fa(c.plays)+' از '+fa(TARGET[c.stage])+' ثبت شد',close=false;
+    if(c.plays>=TARGET[c.stage]){
+      close=true;
+      if(c.stage===3){dropFile(t.cards);t.cards=null;t.cardsName='';t.cs=null;msg='🎓 مرور فلش‌کارت کامل شد و پاک شد'}
+      else{c.waitUntil=Date.now()+WAIT[c.stage]*DAY;msg='✅ '+fa(WAIT[c.stage])+' روز دیگر دوباره باز می‌شود';c.stage++;c.plays=0}
+    }
+    if(!t.cards&&t.slots.every(x=>!x.audio))await del(t.id);else await put(t);
+    done.textContent=close?'✅ یک بار مرور شد':'✅ ثبت شد '+fa(c.plays)+' از '+fa(TARGET[c.stage]);if(close)closeView();
+    toast(msg);render();
+  }finally{done.disabled=false}
+};
+$('#vc').onclick=()=>{$('#view').close();$('#frame').srcdoc=''};
+
+/* ذخیره‌ی خودکار هنگام خروج: جای فعلی هر صوت + زمان خروج */
+let busy=false;
+async function saveExit(){
+  try{localStorage.setItem('art_exit',Date.now())}catch(e){}
+  for(const a of document.querySelectorAll('audio[data-t]'))
+    if(!a.ended&&a.currentTime>0)localStorage.setItem('pos_'+a.dataset.t+'_'+a.dataset.s,a.currentTime);
+}
+window.addEventListener('pagehide',saveExit);
+window.addEventListener('beforeunload',saveExit);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)saveExit();});
+let lastT=0;
+document.addEventListener('timeupdate',e=>{if(e.target.tagName==='AUDIO'&&Date.now()-lastT>5000){lastT=Date.now();saveExit()}},true);
+document.addEventListener('pause',e=>{if(e.target.tagName==='AUDIO')saveExit()},true);
+
+/* ---------- پخش گوشی به گوشی ---------- */
+const EK='ar_ear',E={mode:'alt',iv:10,start:'L',vol:1};
+try{Object.assign(E,JSON.parse(localStorage.getItem(EK)||'{}'))}catch(e){}
+const saveE=()=>{try{localStorage.setItem(EK,JSON.stringify(E))}catch(e){}};
+let ctx,monoN,Lg,Rg,Sg,master,etick,eside=E.start,eleft=E.iv,autoNext=false;
+const wired=new WeakSet();
+function ensureCtx(){
+  if(!ctx){
+    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+    try{ctx=new AC({latencyHint:'playback'})}catch(e){ctx=new AC()}
+    master=ctx.createGain();master.gain.value=E.vol;
+    monoN=ctx.createGain();monoN.channelCount=1;monoN.channelCountMode='explicit';monoN.channelInterpretation='speakers';
+    Lg=ctx.createGain();Rg=ctx.createGain();Sg=ctx.createGain();
+    const m=ctx.createChannelMerger(2);
+    monoN.connect(Lg);monoN.connect(Rg);Lg.connect(m,0,0);Rg.connect(m,0,1);m.connect(master);
+    Sg.connect(master);master.connect(ctx.destination);
+  }
+  if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+}
+function wire(a){
+  ensureCtx();if(!ctx||wired.has(a))return;wired.add(a);
+  try{const s=ctx.createMediaElementSource(a);s.connect(monoN);s.connect(Sg)}catch(e){}
+}
+const eiv=()=>Math.max(1,parseInt(E.iv,10)||10);
+function showEars(l,r){$('#eL').classList.toggle('on',l);$('#eR').classList.toggle('on',r)}
+function applyEar(){
+  let l=0,r=0,s=0;
+  if(E.mode==='both')s=1;else if(E.mode==='L')l=1;else if(E.mode==='R')r=1;else{if(eside==='L')l=1;else r=1}
+  if(ctx){const t=ctx.currentTime;Lg.gain.setTargetAtTime(l,t,.015);Rg.gain.setTargetAtTime(r,t,.015);Sg.gain.setTargetAtTime(s,t,.015)}
+  showEars(l>0||s>0,r>0||s>0);
+  $('#swwrap').style.visibility=E.mode==='alt'?'visible':'hidden';
+}
+const showSw=()=>$('#sw').textContent=fa(eleft);
+let edeadline=0;
+function startE(){
+  clearInterval(etick);eleft=eiv();edeadline=Date.now()+eiv()*1000;showSw();
+  etick=setInterval(()=>{
+    const now=Date.now();let rem=Math.ceil((edeadline-now)/1000);
+    if(rem<=0){
+      const iv=eiv()*1000,n=Math.floor((now-edeadline)/iv)+1;
+      if(E.mode==='alt'&&n%2===1)eside=eside==='L'?'R':'L';
+      applyEar();edeadline+=n*iv;rem=Math.ceil((edeadline-now)/1000);
+    }
+    eleft=rem;showSw();
+  },1000);
+}
+function stopE(){clearInterval(etick);showEars(false,false);eleft=eiv();showSw()}
+['pointerdown','touchstart','click'].forEach(ev=>document.addEventListener(ev,ensureCtx,{capture:true,passive:true}));
+document.addEventListener('play',e=>{
+  const a=e.target;if(a.tagName!=='AUDIO')return;
+  wire(a);
+  document.querySelectorAll('audio').forEach(x=>{if(x!==a&&!x.paused)x.pause()});
+  if(!autoNext&&a.currentTime<.5)eside=E.start;
+  autoNext=false;applyEar();startE();
+},true);
+document.addEventListener('pause',e=>{if(e.target.tagName==='AUDIO'&&!playing())stopE()},true);
+document.addEventListener('ended',e=>{if(e.target.tagName==='AUDIO'){autoNext=$('#auto').checked;clearInterval(etick);showEars(false,false)}},true);
+$('#emode').value=E.mode;$('#eiv').value=E.iv;$('#estart').value=E.start;$('#evol').value=E.vol;
+$('#emode').onchange=e=>{E.mode=e.target.value;saveE();applyEar();if(playing())startE()};
+$('#eiv').onchange=e=>{E.iv=Math.max(1,parseInt(e.target.value,10)||10);e.target.value=E.iv;saveE();if(playing())startE();else{eleft=eiv();showSw()}};
+$('#estart').onchange=e=>{E.start=e.target.value;eside=E.start;saveE();applyEar()};
+$('#evol').oninput=e=>{E.vol=+e.target.value;if(master)master.gain.value=E.vol;saveE()};
+applyEar();showEars(false,false);showSw();
+$('#auto').checked=localStorage.getItem('ar_auto')==='1';
+$('#auto').onchange=e=>localStorage.setItem('ar_auto',e.target.checked?'1':'0');
+
+
+
+/* ---------- ادامهٔ پخش با صفحهٔ قفل + کنترل از اعلان/قفل‌صفحه ---------- */
+let userPaused=false,resumeTry=0;
+const auds=()=>[...document.querySelectorAll('audio[data-t]')];
+function curAudio(){return auds().find(a=>!a.paused)||auds().find(a=>a.dataset.last==='1')||null}
+function msTitle(a){try{const sl=a.closest('.slot');return (sl&&sl.querySelector('.sn')&&sl.querySelector('.sn').textContent)||'تکرار صوتی'}catch(e){return'تکرار صوتی'}}
+function setupMS(a){
+  if(!('mediaSession' in navigator))return;
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({title:msTitle(a),artist:'تکرار صوتی قالب‌ها',album:'مرور'});
+    navigator.mediaSession.playbackState='playing';
+    const h=(n,f)=>{try{navigator.mediaSession.setActionHandler(n,f)}catch(e){}};
+    h('play',()=>{userPaused=false;const x=curAudio();if(x)x.play().catch(()=>{})});
+    h('pause',()=>{userPaused=true;const x=curAudio();if(x)x.pause()});
+    h('seekbackward',()=>{const x=curAudio();if(x)x.currentTime=Math.max(0,x.currentTime-10)});
+    h('seekforward',()=>{const x=curAudio();if(x)x.currentTime=Math.min(x.duration||1e9,x.currentTime+10)});
+    h('previoustrack',()=>stepAudio(-1));h('nexttrack',()=>stepAudio(1));
+  }catch(e){}
+}
+function stepAudio(d){const L=auds(),x=curAudio();if(!x)return;const i=L.indexOf(x),n=L[i+d];if(n){x.pause();n.play().catch(()=>{})}}
+document.addEventListener('play',e=>{if(e.target.tagName!=='AUDIO')return;userPaused=false;resumeTry=0;auds().forEach(x=>delete x.dataset.last);e.target.dataset.last='1';setupMS(e.target)},true);
+document.addEventListener('pause',e=>{
+  const a=e.target;if(a.tagName!=='AUDIO')return;
+  try{navigator.mediaSession.playbackState='paused'}catch(_){}
+  // اگر سیستم هنگام قفل شدن صفحه پخش را قطع کرد (نه کاربر)، دوباره ادامه بده
+  if(document.hidden&&!userPaused&&!a.ended&&resumeTry<5){
+    resumeTry++;setTimeout(()=>{if(!userPaused&&a.paused&&!a.ended){if(ctx&&ctx.state!=='running')ctx.resume().catch(()=>{});a.play().catch(()=>{})}},400);
+  }
+},true);
+document.addEventListener('visibilitychange',()=>{
+  if(ctx&&ctx.state!=='running'&&playing())ctx.resume().catch(()=>{});
+});
+setInterval(()=>{if(ctx&&ctx.state==='suspended'&&playing())ctx.resume().catch(()=>{})},2000);
+
+/* ---------- وضعیت ذخیره‌سازی ---------- */
+async function diag(){
+  const items=db?await all():[];
+  let q='';try{if(navigator.storage&&navigator.storage.estimate){const e=await navigator.storage.estimate();q=' · حافظه: '+fa(Math.round((e.usage||0)/1048576))+' مگابایت'}}catch(e){}
+  const el=document.createElement('div');el.className='cnt';el.id='diag';el.style.marginTop='4px';
+  el.textContent='🔎 '+location.protocol+' · '+fa(items.length)+' قالب در حافظه'+q;
+  const sv=$('#saved');if(sv&&!$('#diag'))sv.after(el);
+  if(location.protocol!=='https:'&&location.protocol!=='http:'){
+    const w=document.createElement('div');w.style.cssText='background:#b91c1c;color:#fff;padding:10px 14px;margin:8px 18px;border-radius:12px;font-size:.85rem;line-height:1.8';
+    w.innerHTML='⚠️ این صفحه از «فایل محلی» ('+location.protocol+') باز شده و مرورگر برای چنین صفحه‌ای حافظهٔ پایدار نمی‌دهد؛ هنگام قفل صفحه یا بستن، فایل‌ها پاک می‌شوند. راه‌حل: فایل را روی یک آدرس https (مثل GitHub Pages، Netlify یا Cloudflare Pages) بگذارید و همیشه از همان آدرس باز کنید. تا آن موقع بعد از هر افزودن «پشتیبان‌گیری» بزنید.';
+    document.body.insertBefore(w,document.body.firstChild);
+  }
+}
+
+
+/* ---------- ذخیرهٔ فایل‌ها در حافظهٔ گوشی (نه حافظهٔ مرورگر) ---------- */
+const FS=(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Filesystem)||null;
+const NATIVE=!!(FS&&window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform());
+const BKDIR='AudioRepeat',DIRS=['DOCUMENTS','EXTERNAL','DATA'];
+let bkDir=null,fbase='',bkBusy=false,bkLast=0,bkReady=false;
+async function probe(d){try{await FS.writeFile({path:BKDIR+'/.test',data:'ok',directory:d,encoding:'utf8',recursive:true});return true}catch(e){return false}}
+async function hasMark(d){for(const f of ['index.json','.test']){try{await FS.stat({path:BKDIR+'/'+f,directory:d});return true}catch(e){}}return false}
+async function pickDir(){
+  if(bkDir)return bkDir;
+  try{await FS.requestPermissions()}catch(e){}
+  let saved=null;try{saved=localStorage.getItem('art_dir')}catch(e){}
+  if(saved&&await hasMark(saved)){bkDir=saved;return saved}
+  for(const d of DIRS)if(await hasMark(d)){bkDir=d;return d}   // داده‌های قبلی را پیدا کن
+  for(const d of DIRS)if(await probe(d)){bkDir=d;try{localStorage.setItem('art_dir',d)}catch(e){}return d}
+  throw new Error('مسیر ذخیره در حافظهٔ گوشی باز نشد');
+}
+async function setBase(d){const u=await FS.getUri({path:BKDIR+'/.test',directory:d});fbase=u.uri.replace(/\.test$/,'')}
+const fileUrl=n=>Capacitor.convertFileSrc(fbase+n);
+function b64(blob){return new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>no(r.error);r.readAsDataURL(blob)})}
+// ذخیرهٔ یک فایل در حافظهٔ گوشی (تکه‌تکه، بدون پر کردن حافظهٔ برنامه)؛ فقط یک توصیف‌گر کوچک در دیتابیس می‌ماند
+async function nfPut(f,prefix){
+  const d=await pickDir();
+  const name=prefix+'_'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)+'.bin';
+  const type=f.type||guessType(f.name),path=BKDIR+'/'+name,CH=3*1024*1024;
+  try{
+    if(f.size===0)await FS.writeFile({path,data:'',directory:d,recursive:true});
+    for(let off=0;off<f.size;off+=CH){
+      const data=await b64(f.slice(off,off+CH));
+      if(off===0)await FS.writeFile({path,data,directory:d,recursive:true});
+      else await FS.appendFile({path,data,directory:d});
+      if(f.size>CH)toast('⏳ ذخیرهٔ «'+(f.name||'فایل')+'» '+fa(Math.min(100,Math.round((off+CH)/f.size*100)))+'٪');
+    }
+  }catch(e){try{await FS.deleteFile({path,directory:d})}catch(_){}throw new Error('ذخیره در حافظهٔ گوشی ناموفق بود: '+(e&&e.message||'خطا'))}
+  return{nf:name,size:f.size,type};
+}
+function dropFile(x){if(NATIVE&&x&&x.nf&&bkDir)FS.deleteFile({path:BKDIR+'/'+x.nf,directory:bkDir}).catch(()=>{})}
+async function cardText(c){if(c&&c.nf){const r=await fetch(fileUrl(c.nf));return await r.text()}return await c.text()}
+// داده‌های قدیمی که در حافظهٔ مرورگر بودند به حافظهٔ گوشی منتقل می‌شوند
+async function migrateToFiles(){
+  const items=await all();let n=0;
+  for(const t of items){
+    let ch=false;
+    for(const s of t.slots){if(s&&s.audio&&!s.audio.nf){s.audio=await nfPut(s.audio,'a');ch=true}}
+    if(t.cards&&!t.cards.nf){t.cards=await nfPut(t.cards,'c');ch=true}
+    if(ch){await put(t);n++}
+  }
+  if(n)toast('✅ '+fa(n)+' قالب به حافظهٔ گوشی منتقل شد');
+}
+async function nativeInit(){const d=await pickDir();await setBase(d);await migrateToFiles()}
+// فهرست قالب‌ها (کوچک) هم کنار فایل‌ها در حافظهٔ گوشی نگه داشته می‌شود
+async function backupNow(mode){
+  if(!NATIVE||bkBusy||!db||!bkReady)return;
+  if(mode==='auto'&&Date.now()-bkLast<15000)return;
+  bkBusy=true;
+  try{
+    const d=await pickDir(),items=await all();
+    const ls={};try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);ls[k]=localStorage.getItem(k)}}catch(e){}
+    await FS.writeFile({path:BKDIR+'/index.json',data:JSON.stringify({v:3,time:Date.now(),items,ls}),directory:d,encoding:'utf8',recursive:true});
+    bkLast=Date.now();
+    if(mode==='manual')toast('✅ ذخیره شد: '+(d==='DOCUMENTS'?'پوشهٔ Documents':d==='EXTERNAL'?'Android/data/com.audiorepeat.app/files':'حافظهٔ داخلی برنامه')+' ← '+BKDIR);
+  }catch(e){if(mode==='manual')toast('❌ ذخیره نشد: '+(e&&e.message||'خطا'))}
+  finally{bkBusy=false}
+}
+async function restoreNative(silent){
+  let d=null,idx=null;
+  for(const x of (bkDir?[bkDir,...DIRS]:DIRS)){try{const r=await FS.readFile({path:BKDIR+'/index.json',directory:x,encoding:'utf8'});idx=JSON.parse(r.data);d=x;break}catch(e){}}
+  if(!idx){if(!silent)toast('فهرستی در حافظهٔ گوشی پیدا نشد.');return false}
+  bkDir=d;try{localStorage.setItem('art_dir',d)}catch(e){}
+  await setBase(d).catch(()=>{});
+  toast('⏳ در حال بازیابی فهرست از حافظهٔ گوشی ...');
+  const ok=async n=>{try{await FS.stat({path:BKDIR+'/'+n,directory:d});return true}catch(e){return false}};
+  for(const m of idx.items){
+    m.slots=await Promise.all(m.slots.map(async sl=>(sl&&sl.audio&&sl.audio.nf&&!(await ok(sl.audio.nf)))?newSlot():sl));
+    if(m.cards&&m.cards.nf&&!(await ok(m.cards.nf))){m.cards=null;m.cardsName='';m.cs=null}
+    await put(m);
+  }
+  try{for(const k in idx.ls)localStorage.setItem(k,idx.ls[k]);localStorage.setItem('art_had','1')}catch(e){}
+  toast('✅ بازیابی شد');render();return true;
+}
+if(NATIVE){
+  const b=$('#bkExp');b.style.display='';b.textContent='💾 ذخیرهٔ فهرست در حافظهٔ گوشی';
+  const r=document.createElement('button');r.textContent='📂 بازیابی فهرست از حافظهٔ گوشی';
+  r.onclick=async()=>{try{await restoreNative(false)}catch(e){toast('❌ بازیابی ناموفق: '+(e&&e.message||'خطا'))}};
+  b.after(r);
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)backupNow('force')});
+  window.addEventListener('pagehide',()=>backupNow('force'));
+  setInterval(()=>backupNow('auto'),60000);
+}
+
+/* ---------- پشتیبان‌گیری و بازیابی ---------- */
+$('#bkExp').onclick=async()=>{
+  if(NATIVE){return backupNow('manual')}
+  try{
+    const items=await all();if(!items.length){toast('چیزی برای پشتیبان‌گیری نیست.');return}
+    toast('⏳ در حال ساخت فایل پشتیبان ...');
+    const parts=[],meta=items.map(t=>{
+      const m={...t,slots:t.slots.map(sl=>{const o={...sl};if(sl.audio){o.aSize=sl.audio.size;o.aType=sl.audio.type;parts.push(sl.audio)}o.audio=null;return o}),cards:null};
+      if(t.cards){m.cSize=t.cards.size;m.cType=t.cards.type;parts.push(t.cards)}
+      return m});
+    const h=new TextEncoder().encode(JSON.stringify({v:1,items:meta}));
+    const len=String(h.length).padStart(10,'0');
+    const blob=new Blob(['ARTBAK1',len,h,...parts],{type:'application/octet-stream'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+    a.download='audio-repeat-backup-'+new Date().toISOString().slice(0,10)+'.artbak';
+    document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+    toast('✅ فایل پشتیبان دانلود شد. آن را جای امن نگه دارید.');
+  }catch(e){toast('❌ پشتیبان‌گیری ناموفق: '+(e&&e.name||'خطا'))}
+};
+$('#bkImp').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    if(!db)throw new Error('db');
+    if(await f.slice(0,7).text()!=='ARTBAK1')throw new Error('bad');
+    const hl=parseInt(await f.slice(7,17).text(),10);
+    const meta=JSON.parse(await f.slice(17,17+hl).text());
+    let off=17+hl;
+    toast('⏳ در حال بازیابی ...');
+    for(const m of meta.items){
+      for(const sl of m.slots){if(sl.aSize!=null){sl.audio=await safeBlob(f.slice(off,off+sl.aSize,sl.aType));off+=sl.aSize}delete sl.aSize;delete sl.aType}
+      if(m.cSize!=null){m.cards=await safeBlob(f.slice(off,off+m.cSize,m.cType));off+=m.cSize}delete m.cSize;delete m.cType;
+      await put(m);
+    }
+    try{localStorage.setItem('art_had','1')}catch(e){}
+    if(NATIVE)await migrateToFiles();
+    toast('✅ بازیابی کامل شد');render();
+  }catch(err){toast('❌ فایل پشتیبان معتبر نیست یا حافظه باز نشد')}
+};
+
+/* ---------- شروع ---------- */
+openDB().catch(e=>{toast('❌ حافظه ذخیره‌سازی در این مرورگر در دسترس نیست؛ فایل را در Chrome باز کنید.');throw e}).then(async d=>{
+  db=d;
+  let persisted=false;
+  try{if(navigator.storage&&navigator.storage.persist)persisted=await navigator.storage.persist()}catch(e){}
+  if(NATIVE){try{await nativeInit()}catch(e){toast('❌ '+(e&&e.message||'حافظهٔ گوشی باز نشد'))}}
+  let items=await all();
+  if(NATIVE&&!items.length){try{if(await restoreNative(true))items=await all();bkReady=true}catch(e){toast('⚠️ بازیابی خودکار ناموفق بود؛ «بازیابی فهرست» را بزنید.')}}else if(NATIVE)bkReady=true;
+  let had=false;try{had=localStorage.getItem('art_had')==='1'}catch(e){}
+  if(!items.length&&had&&visits>1){
+    $('#dlg').innerHTML='<div class="dlg"><h2>⚠️ حافظه پاک شده</h2><div>مرورگر اطلاعات قبلی این صفحه را پاک کرده است. اگر فایل پشتیبان دارید، دکمهٔ «بازیابی پشتیبان» را بزنید. برای جلوگیری: فایل را از یک آدرس ثابت (نه از اعلان دانلود) باز کنید، در Chrome «افزودن به صفحهٔ اصلی» بزنید و پاک‌کردن اطلاعات سایت را انجام ندهید.</div><button class="main" id="y">باشه</button></div>';
+    $('#dlg').showModal();$('#y').onclick=()=>$('#dlg').close();
+  }else if(!NATIVE&&!persisted&&location.protocol!=='https:'){
+    toast('ℹ️ برای ذخیره مطمئن، مرتب «پشتیبان‌گیری» بزنید.');
+  }
+  render();diag();if(NATIVE)setTimeout(()=>backupNow('auto'),5000);setInterval(()=>{if(canRender())render()},3600000);
+});
+</script>
+</body>
+</html>
